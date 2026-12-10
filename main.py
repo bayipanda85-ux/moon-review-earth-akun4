@@ -17,6 +17,7 @@ harness reads for this bounty.
 """
 
 import os
+import sys
 
 ENTRY = (
     "Four billion years pulling your tides, and your thank-you note is a flag, "
@@ -37,15 +38,25 @@ def validate(entry: str) -> None:
         raise ValueError(
             f"entry is {len(entry)} characters, over the {MAX_CHARS} limit"
         )
+    if not entry.endswith("."):
+        raise ValueError("entry must be one sentence, ending with a period")
+    if entry.count(".") != 1:
+        raise ValueError("entry must be exactly one sentence")
 
 
-def main() -> None:
-    validate(ENTRY)
+def main() -> int:
+    try:
+        validate(ENTRY)
+    except ValueError as exc:
+        print(f"invalid entry: {exc}", file=sys.stderr)
+        return 1
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY)
     print(ENTRY)
+    print(f"Wrote {len(ENTRY)} characters to {OUTPUT_PATH}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
